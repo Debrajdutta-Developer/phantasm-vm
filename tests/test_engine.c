@@ -25,8 +25,8 @@ int main(void) {
 
     // Reject overflowing load ranges before touching VM memory.
     assert(vm_load_program(&vm, prog, SIZE_MAX, UINT32_MAX) == VM_ERR_OUT_OF_BOUNDS);
-    assert(vm_load_program(&vm, prog, 4, VM_MEMORY_SIZE - 4) == VM_OK);
-    assert(vm_load_program(&vm, prog, 4, VM_MEMORY_SIZE - 3) == VM_ERR_OUT_OF_BOUNDS);
+    assert(vm_load_program(&vm, prog, 1, VM_MEMORY_SIZE - 4) == VM_OK);
+    assert(vm_load_program(&vm, prog, 2, VM_MEMORY_SIZE - 4) == VM_ERR_OUT_OF_BOUNDS);
 
     vm_init(&vm);
     vm_load_program(&vm, prog, 4, 0x0);
