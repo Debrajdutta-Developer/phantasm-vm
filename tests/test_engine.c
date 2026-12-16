@@ -23,6 +23,14 @@ int main(void) {
     VMError err = vm_load_program(&vm, prog, 4, 0x0);
     assert(err == VM_OK);
 
+    // Reject overflowing load ranges before touching VM memory.
+    assert(vm_load_program(&vm, prog, SIZE_MAX, UINT32_MAX) == VM_ERR_OUT_OF_BOUNDS);
+    assert(vm_load_program(&vm, prog, 1, VM_MEMORY_SIZE - 4) == VM_OK);
+    assert(vm_load_program(&vm, prog, 2, VM_MEMORY_SIZE - 4) == VM_ERR_OUT_OF_BOUNDS);
+
+    vm_init(&vm);
+    vm_load_program(&vm, prog, 4, 0x0);
+
     // Assertion 3: Step forward LOADI R0, 5
     err = vm_step_forward(&vm);
     assert(err == VM_OK);
