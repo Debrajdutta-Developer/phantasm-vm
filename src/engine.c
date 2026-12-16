@@ -29,7 +29,9 @@ const char *vm_strerror(VMError err) {
 
 VMError vm_load_program(VMachine *vm, const uint32_t *bytecode, size_t count, uint32_t load_address) {
     if (!vm || !bytecode) return VM_ERR_NULL_POINTER;
-    if (load_address + count * 4 > VM_MEMORY_SIZE) return VM_ERR_OUT_OF_BOUNDS;
+    if (load_address > VM_MEMORY_SIZE || count > (VM_MEMORY_SIZE - load_address) / 4) {
+        return VM_ERR_OUT_OF_BOUNDS;
+    }
     
     for (size_t i = 0; i < count; ++i) {
         uint32_t instr = bytecode[i];
@@ -120,7 +122,7 @@ VMError vm_step_forward(VMachine *vm) {
         return VM_ERR_BREAKPOINT_HIT;
     }
 
-    if (vm->state.pc + 4 > VM_MEMORY_SIZE) {
+    if (vm->state.pc > VM_MEMORY_SIZE - 4) {
         vm->last_error = VM_ERR_OUT_OF_BOUNDS;
         return VM_ERR_OUT_OF_BOUNDS;
     }
@@ -220,7 +222,7 @@ VMError vm_step_forward(VMachine *vm) {
             if (rd >= VM_REG_COUNT || rs >= VM_REG_COUNT) { err = VM_ERR_OUT_OF_BOUNDS; break; }
             {
                 uint32_t addr = vm->state.registers[rs] + (uint32_t)simm;
-                if (addr + 3 >= VM_MEMORY_SIZE) { err = VM_ERR_OUT_OF_BOUNDS; break; }
+                if (addr > VM_MEMORY_SIZE - 4) { err = VM_ERR_OUT_OF_BOUNDS; break; }
                 if (addr % 4 != 0) { err = VM_ERR_UNALIGNED; break; }
                 uint32_t val = (uint32_t)vm->memory[addr] |
                                ((uint32_t)vm->memory[addr + 1] << 8) |
